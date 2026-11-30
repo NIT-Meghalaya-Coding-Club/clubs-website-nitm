@@ -12,6 +12,15 @@ const gitignorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
 export default tseslint.config(
   includeIgnoreFile(gitignorePath),
   {
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "migrations/**",
+      "src/prisma/**",
+      "prisma.config.ts",
+    ],
+  },
+  {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
     languageOptions: {
       sourceType: "module",
