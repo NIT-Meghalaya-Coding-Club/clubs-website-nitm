@@ -1,0 +1,116 @@
+// use prisma-8
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  rollNo    String   @unique
+  contactNo String
+
+  uploadId  Int?     @unique
+  pImage    Upload?  @relation(fields: [uploadId], references: [id])
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  admin     Admin?
+  teams     TeamMember[]
+}
+
+model Team {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+
+  clubId    Int
+  club      Clubs    @relation(fields: [clubId], references: [id])
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  members   TeamMember[]
+}
+
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+
+  teamId      Int
+  team        Team     @relation(fields: [teamId], references: [id])
+
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+
+  designation String
+
+  createdAt   DateTime @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([teamId, userId])
+}
+
+model Clubs {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  events    Event[]
+  notices   Notice[]
+  teams     Team[]
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Event {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+
+  clubId    Int
+  club      Clubs    @relation(fields: [clubId], references: [id])
+
+  uploadId  Int?
+  upload    Upload?  @relation(fields: [uploadId], references: [id])
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Notice {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+
+  uploadId  Int?
+  upload    Upload?  @relation(fields: [uploadId], references: [id])
+
+  clubId    Int
+  club      Clubs    @relation(fields: [clubId], references: [id])
+
+  createdAt DateTime @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Upload {
+  id            Int       @id @default(autoincrement())
+  fileType      String
+  isProcessed   Boolean   @default(false)
+  processedAt   DateTime?
+  processedSize Int?
+  originalSize  Int?
+  filePath      String
+
+  createdAt     DateTime  @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  notices       Notice[]
+  events        Event[]
+  pImage        User?
+}
