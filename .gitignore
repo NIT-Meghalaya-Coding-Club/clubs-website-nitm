@@ -21,6 +21,10 @@ pnpm-debug.log*
 
 # TypeScript
 *.tsbuildinfo
+/contract.d.ts
+/prisma.config.js.map
+/prisma.config.js
+/contract.json
 
 # Coverage and test output
 coverage/
