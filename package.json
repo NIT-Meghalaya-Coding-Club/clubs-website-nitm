@@ -20,21 +20,27 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "contract:emit": "prisma contract emit"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@prisma/cli-engine": "^0.10.4",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.5",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
+    "prisma": "^8.0.0-rc.36",
     "tsx": "^4.23.15",
     "typescript-eslint": "^8.71.2"
   },
   "dependencies": {
+    "@prisma/orm-postgres": "^8.0.0-rc.25",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   }
 }
