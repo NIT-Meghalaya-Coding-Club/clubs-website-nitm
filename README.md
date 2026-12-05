@@ -16,8 +16,23 @@ npm run dev
 The dev server starts at [http://localhost:3000](http://localhost:3000).
 
 - Override the port with `PORT=4000 npm run dev`. An invalid value like `abc` fails at startup with `Invalid PORT environment value: "abc"`.
-- Environment variables are not auto-loaded from a `.env` file. Use `--env-file=.env` (Node ≥ 22), `dotenv`, or inline vars.
+- Copy `.env.example` to `.env`, set `DATABASE_URL`, and replace both JWT secrets with distinct random values of at least 32 characters. `dotenv` loads `.env` on startup.
 - Production: `npm run build && npm run start` (compiled output lands in `dist/`).
+
+## Authentication
+
+Authentication uses email/password credentials, a rotating refresh JWT, and token lifetimes configured by `ACCESS_TOKEN_TTL_SECONDS` (default 900 seconds) and `REFRESH_TOKEN_TTL_SECONDS` (default 2592000 seconds). Passwords are stored as scrypt hashes with a server-side `PASSWORD_PEPPER`; refresh tokens are stored as SHA-256 hashes and revoked on rotation or logout. Set the pepper to a distinct random secret of at least 32 characters and keep it stable: changing it prevents peppered password hashes from verifying. Legacy salt-only hashes are upgraded to peppered hashes after a successful login. Existing users have no password hash until they register/set credentials, so they cannot log in until provisioned.
+
+Apply `migrations/20261205_auth.sql` to the PostgreSQL database before using the auth routes. If the table already exists without the `createdAt` default, also apply `migrations/20261205_auth_created_at_default.sql`. Then run `npx prisma contract emit` to regenerate the checked-in Prisma contract files.
+
+- `POST /auth/register` creates a regular user and sets HttpOnly access and refresh cookies.
+- `POST /auth/login` checks email/password and sets HttpOnly access and refresh cookies.
+- `POST /auth/refresh` rotates the refresh cookie and updates both auth cookies.
+- `POST /auth/logout` revokes the refresh cookie and clears both auth cookies.
+
+Auth tokens are not returned in JSON or accepted in request bodies. Browser clients should send requests with credentials enabled when the API is on a different origin. Cookies use `SameSite=Lax`; `Secure` is enabled when `NODE_ENV=production`.
+
+Protect application routes with `authenticate`, followed by `requireRole("ADMIN")` or `requireRole("USER", "ADMIN")` from `src/middleware/auth.middleware.ts`. Roles are derived from the existing `Admin` relation when tokens are issued; newly created accounts are always `USER`.
 
 See [BEFORE_COMMIT.md](./BEFORE_COMMIT.md) for the full pre-commit checklist.
 
@@ -26,7 +41,10 @@ See [BEFORE_COMMIT.md](./BEFORE_COMMIT.md) for the full pre-commit checklist.
 ```
 src
 ├── server.ts               # middleware, route mounting, listen + graceful shutdown
-├── rootRoutes.ts            # mounted last: 404 fallback + error handler, plus routes
+├── rootRoutes.ts            # route mounting (404 + error handlers come from middleware/)
+├── middleware/
+│   ├── auth.middleware.ts   # authenticate + requireRole guards
+│   └── error.middleware.ts  # 404 fallback + central error handler
 ├── config/
 │   └── env.ts               # single source of env vars (validated at startup)
 ├── schemas/
