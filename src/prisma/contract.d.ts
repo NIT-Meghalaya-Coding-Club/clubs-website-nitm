@@ -18,9 +18,9 @@ import type {
 } from "@prisma/orm-postgres/contract-types";
 
 export type StorageHash =
-  StorageHashBase<"39caf95368908112c07fecdef1157ce52a211318153c2a99809f438f8c438700">;
+  StorageHashBase<"01ac30ead91abd34176a88badf7394ee77ea7d23a981ca34060a6d1e91f243cf">;
 export type ExecutionHash =
-  ExecutionHashBase<"f51c2062f21714b093e427a50a9a5b961b64a41e14428524d639a5f89e98d122">;
+  ExecutionHashBase<"25893322b6f7e2ec562538b55e7ba47a619e29a90be1e9f929f393a58ca61985">;
 export type ProfileHash =
   ProfileHashBase<"3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2">;
 
@@ -615,6 +615,16 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: "user";
   };
+  export type public_AuthRefreshToken = {
+    createdAt: FieldOutputTypes["public"]["AuthRefreshToken"]["createdAt"];
+    expiresAt: FieldOutputTypes["public"]["AuthRefreshToken"]["expiresAt"];
+    id: FieldOutputTypes["public"]["AuthRefreshToken"]["id"];
+    revokedAt: FieldOutputTypes["public"]["AuthRefreshToken"]["revokedAt"];
+    tokenHash: FieldOutputTypes["public"]["AuthRefreshToken"]["tokenHash"];
+    userId: FieldOutputTypes["public"]["AuthRefreshToken"]["userId"];
+    user: public_User;
+    readonly [RelationKeys]?: "user";
+  };
   export type public_Clubs = {
     createdAt: FieldOutputTypes["public"]["Clubs"]["createdAt"];
     id: FieldOutputTypes["public"]["Clubs"]["id"];
@@ -690,19 +700,22 @@ export namespace Models {
     email: FieldOutputTypes["public"]["User"]["email"];
     id: FieldOutputTypes["public"]["User"]["id"];
     name: FieldOutputTypes["public"]["User"]["name"];
+    passwordHash: FieldOutputTypes["public"]["User"]["passwordHash"];
     rollNo: FieldOutputTypes["public"]["User"]["rollNo"];
     updatedAt: FieldOutputTypes["public"]["User"]["updatedAt"];
     uploadId: FieldOutputTypes["public"]["User"]["uploadId"];
     admin: public_Admin | null;
     pImage: public_Upload | null;
+    refreshTokens: public_AuthRefreshToken[];
     teams: public_TeamMember[];
-    readonly [RelationKeys]?: "admin" | "pImage" | "teams";
+    readonly [RelationKeys]?: "admin" | "pImage" | "refreshTokens" | "teams";
   };
 }
 
 export declare const models: {
   public: {
     Admin: Models.public_Admin;
+    AuthRefreshToken: Models.public_AuthRefreshToken;
     Clubs: Models.public_Clubs;
     Event: Models.public_Event;
     Notice: Models.public_Notice;
@@ -772,6 +785,77 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: "public" & NamespaceId;
                     readonly tableName: "Admin";
+                    readonly columns: readonly ["userId"];
+                  };
+                  readonly target: {
+                    readonly namespaceId: "public" & NamespaceId;
+                    readonly tableName: "User";
+                    readonly columns: readonly ["id"];
+                  };
+                },
+              ];
+            };
+            readonly AuthRefreshToken: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: "pg/timestamptz";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: "pg/timestamptz";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: "pg/int4";
+                  readonly codecId: "pg/int4@1";
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: "function";
+                    readonly expression: "autoincrement()";
+                  };
+                  readonly many: false;
+                };
+                readonly revokedAt: {
+                  readonly dataType: "pg/timestamptz";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly tokenHash: {
+                  readonly dataType: "pg/text";
+                  readonly codecId: "pg/text@1";
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: "pg/int4";
+                  readonly codecId: "pg/int4@1";
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ["id"] };
+              uniques: readonly [{ readonly columns: readonly ["tokenHash"] }];
+              indexes: readonly [
+                {
+                  readonly name: "AuthRefreshToken_userId_idx_a489d58a";
+                  readonly prefix: "AuthRefreshToken_userId_idx";
+                  readonly columns: readonly ["userId"];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: "public" & NamespaceId;
+                    readonly tableName: "AuthRefreshToken";
                     readonly columns: readonly ["userId"];
                   };
                   readonly target: {
@@ -1234,7 +1318,7 @@ type ContractBase = Omit<
                 readonly contactNo: {
                   readonly dataType: "pg/text";
                   readonly codecId: "pg/text@1";
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -1264,6 +1348,12 @@ type ContractBase = Omit<
                   readonly dataType: "pg/text";
                   readonly codecId: "pg/text@1";
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly passwordHash: {
+                  readonly dataType: "pg/text";
+                  readonly codecId: "pg/text@1";
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly rollNo: {
@@ -1322,6 +1412,10 @@ type ContractBase = Omit<
     readonly Admin: {
       readonly namespace: "public" & NamespaceId;
       readonly model: "Admin";
+    };
+    readonly AuthRefreshToken: {
+      readonly namespace: "public" & NamespaceId;
+      readonly model: "AuthRefreshToken";
     };
     readonly Clubs: {
       readonly namespace: "public" & NamespaceId;
@@ -1410,6 +1504,81 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: "createdAt" };
                 readonly id: { readonly column: "id" };
                 readonly updatedAt: { readonly column: "updatedAt" };
+                readonly userId: { readonly column: "userId" };
+              };
+            };
+          };
+          readonly AuthRefreshToken: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/int4@1";
+                };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/timestamptz-date@1";
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly tokenHash: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/text@1";
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/int4@1";
+                };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: "public" & NamespaceId;
+                  readonly model: "User";
+                };
+                readonly cardinality: "N:1";
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ["userId"];
+                  readonly targetFields: readonly ["id"];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: "AuthRefreshToken";
+              readonly namespaceId: "public";
+              readonly fields: {
+                readonly createdAt: { readonly column: "createdAt" };
+                readonly expiresAt: { readonly column: "expiresAt" };
+                readonly id: { readonly column: "id" };
+                readonly revokedAt: { readonly column: "revokedAt" };
+                readonly tokenHash: { readonly column: "tokenHash" };
                 readonly userId: { readonly column: "userId" };
               };
             };
@@ -1960,7 +2129,7 @@ type ContractBase = Omit<
           readonly User: {
             readonly fields: {
               readonly contactNo: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: "scalar";
                   readonly codecId: "pg/text@1";
@@ -1990,6 +2159,13 @@ type ContractBase = Omit<
               };
               readonly name: {
                 readonly nullable: false;
+                readonly type: {
+                  readonly kind: "scalar";
+                  readonly codecId: "pg/text@1";
+                };
+              };
+              readonly passwordHash: {
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: "scalar";
                   readonly codecId: "pg/text@1";
@@ -2043,6 +2219,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ["id"];
                 };
               };
+              readonly refreshTokens: {
+                readonly to: {
+                  readonly namespace: "public" & NamespaceId;
+                  readonly model: "AuthRefreshToken";
+                };
+                readonly cardinality: "1:N";
+                readonly on: {
+                  readonly localFields: readonly ["id"];
+                  readonly targetFields: readonly ["userId"];
+                };
+              };
               readonly teams: {
                 readonly to: {
                   readonly namespace: "public" & NamespaceId;
@@ -2064,6 +2251,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: "email" };
                 readonly id: { readonly column: "id" };
                 readonly name: { readonly column: "name" };
+                readonly passwordHash: { readonly column: "passwordHash" };
                 readonly rollNo: { readonly column: "rollNo" };
                 readonly updatedAt: { readonly column: "updatedAt" };
                 readonly uploadId: { readonly column: "uploadId" };
@@ -2136,6 +2324,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: "Admin";
             readonly field: "updatedAt";
+            readonly namespace: "public";
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: "timestampNow";
+            readonly kind: "generator";
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: "AuthRefreshToken";
+            readonly field: "createdAt";
             readonly namespace: "public";
           };
         },

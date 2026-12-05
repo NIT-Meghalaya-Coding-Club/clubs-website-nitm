@@ -5,7 +5,8 @@ model User {
   name      String
   email     String   @unique
   rollNo    String   @unique
-  contactNo String
+  contactNo String?
+  passwordHash String?
 
   uploadId  Int?     @unique
   pImage    Upload?  @relation(fields: [uploadId], references: [id])
@@ -15,6 +16,17 @@ model User {
 
   admin     Admin?
   teams     TeamMember[]
+  refreshTokens AuthRefreshToken[]
+}
+
+model AuthRefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @onCreate(now())
+  revokedAt DateTime?
 }
 
 model Team {
