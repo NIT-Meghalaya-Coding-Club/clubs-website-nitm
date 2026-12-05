@@ -1,5 +1,10 @@
 import { Router } from "express";
-import type { ErrorRequestHandler, Request, Response } from "express";
+import type { Request, Response } from "express";
+import {
+  errorHandler,
+  notFoundHandler,
+} from "./middleware/error.middleware.js";
+import { authRoutes } from "./routes/auth.route.js";
 
 export const rootRoutes: Router = Router();
 
@@ -12,28 +17,14 @@ rootRoutes.get("/health", (_req: Request, res: Response) => {
 
 // Add application routes here
 // rootRoutes.use("/users", userRoutes);
-// rootRoutes.use("/auth", authRoutes);
+rootRoutes.use("/auth", authRoutes);
 
 // 404 fallback: runs for any request that matched no route above. Keep this
 // router mounted last (after any future routers) so it sees every request.
-rootRoutes.use((_req: Request, res: Response) => {
-  res.status(404).json({
-    type: "error",
-    message: "Not found",
-  });
-});
+rootRoutes.use(notFoundHandler);
 
-// Central error handler: turns thrown errors and `next(error)` calls into
-// JSON responses instead of Express's default HTML error page.
-const handleError: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
-  console.error(error);
-
-  res.status(500).json({
-    type: "error",
-    message: "Internal server error",
-  });
-};
-
-rootRoutes.use(handleError);
+// Central error handler
+// fallback so it can catch errors from every handler.
+rootRoutes.use(errorHandler);
 
 // add routes from here
